@@ -49,11 +49,13 @@ class Module implements ModuleInterface
         App::onLoad(MyProfileRouter::class, function (MyProfileRouter $router) {
             $router->register('my-profile', Endpoints\MyProfileEndpoint::class)->permit('registered');
             $router->register('my-password', Endpoints\MyPasswordEndpoint::class)->permit('registered');
+            $router->register('my-api-key', Endpoints\MyApiKeyEndpoint::class)->permit('registered');
         });
 
         App::onLoad(UserAdminRouter::class, function (UserAdminRouter $router) {
             $router->register('users', Endpoints\UserEndpoint::class)->permit('root');
             $router->register('users/:user_id/password', Endpoints\UserPasswordEndpoint::class)->permit('root');
+            $router->register('users/:user_id/api-key', Endpoints\UserApiKeyEndpoint::class)->permit('root');
         });
 
         App::onLoad(Scheduler::class, function (Scheduler $scheduler) {
