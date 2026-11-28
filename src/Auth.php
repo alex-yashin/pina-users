@@ -4,6 +4,10 @@ namespace PinaUsers;
 
 use Exception;
 use Pina\App;
+use Pina\Input;
+use PinaUsers\Model\ApiKeyResolver;
+use PinaUsers\Model\BearerAuthResources;
+use PinaUsers\Model\BearerToken;
 use PinaUsers\SQL\UserGateway;
 use PinaUsers\Types\EmailType;
 use PinaUsers\SQL\AuthGateway;
@@ -25,6 +29,11 @@ class Auth
      */
     public function __construct()
     {
+        if (BearerAuthResources::load()->has(Input::getResource())) {
+            $this->userId = $this->resolveBearerUserId();
+            return;
+        }
+
         $cookie = $this->parseCookie();
         if (empty($cookie)) {
             return;
@@ -109,6 +118,20 @@ class Auth
     public function isSignedIn(): bool
     {
         return !empty($this->userId);
+    }
+
+    /**
+     * @return mixed|null
+     * @throws Exception
+     */
+    protected function resolveBearerUserId()
+    {
+        $apiKey = BearerToken::parse();
+        if ('' === $apiKey) {
+            return null;
+        }
+
+        return App::make(ApiKeyResolver::class)->resolveUserId($apiKey);
     }
 
     /**

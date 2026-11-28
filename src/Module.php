@@ -10,6 +10,7 @@ use PinaUsers\Commands\ClearExpiredPasswordRecovery;
 use PinaUsers\Router\MyProfileRouter;
 use PinaUsers\Router\UserAdminRouter;
 use PinaUsers\Router\AuthRouter;
+use PinaUsers\SQL\UserGateway;
 
 class Module implements ModuleInterface
 {
@@ -36,8 +37,14 @@ class Module implements ModuleInterface
 
             /** @var Auth $auth */
             $auth = App::load(Auth::class);
-            if ($auth->userId()) {
+            $userId = $auth->userId();
+            if ($userId) {
                 $access->addGroup('registered');
+                // поле group добавляет проект своим расширением схемы user
+                $users = UserGateway::instance();
+                if ($users->getSchema()->has('group')) {
+                    $access->addGroup($users->whereId($userId)->value('group'));
+                }
             }
         });
 
