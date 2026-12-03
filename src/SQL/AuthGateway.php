@@ -43,7 +43,7 @@ class AuthGateway extends TableDataGateway
     {
         $interval = Auth::EXPIRATION_INTERVAL;
         $userTable = UserGateway::instance()->getTable();
-        return [
+        return array_merge(parent::getTriggers(), [
             [
                 $this->getTable(),
                 'before insert',
@@ -54,7 +54,7 @@ class AuthGateway extends TableDataGateway
                 'after insert',
                 "UPDATE $userTable SET last_login_at=NOW() WHERE id=NEW.user_id"
             ],
-        ];
+        ]);
     }
 
     /**
