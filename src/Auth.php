@@ -235,9 +235,22 @@ class Auth
             return true;
         }
 
-        $expired = empty($cookie) ? 0 : time() + static::EXPIRATION_INTERVAL;
+        $expired = empty($cookie) ? 0 : time() + $this->resolveExpirationInterval();
 
         return setcookie('pnid', $cookie, $expired, '/', '', false, true);
+    }
+
+    /**
+     * Срок жизни сессии текущего пользователя, секунд. Пока пользователь неизвестен, берется наибольший срок:
+     * иначе кука устарела бы раньше записи в базе
+     */
+    protected function resolveExpirationInterval(): int
+    {
+        $gateway = AuthGateway::instance();
+
+        return empty($this->userId)
+            ? $gateway->resolveMaxExpirationInterval()
+            : $gateway->resolveExpirationInterval($this->userId);
     }
 
     protected function generateCookie(): string
